@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ notice.title }} - Notices{% endblock %}
+
+{% block content %}
+<div class="py-8">
+    <!-- Breadcrumb -->
+    <nav class="mb-6 text-sm">
+        <ol class="flex items-center space-x-2 text-gray-600">
+            <li><a href="" class="hover:text-indigo-600"><i class="fas fa-home"></i> Home</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li><a href="{% url 'notices:list' %}" class="hover:text-indigo-600">Notices</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li class="text-gray-900 font-medium">{{ notice.title|truncatewords:5 }}</li>
+        </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-6">
+                    <!-- Badges -->
+                    <div class="flex items-center gap-2 mb-4">
+                        {% if notice.is_pinned %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-400 text-yellow-900">
+                                <i class="fas fa-thumbtack mr-1"></i> Pinned
+                            </span>
+                        {% endif %}
+                        
+                        {% if notice.priority == 'urgent' %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-500 text-white">
+                                <i class="fas fa-exclamation-circle mr-1"></i> Urgent
+                            </span>
+                        {% elif notice.priority == 'high' %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-500 text-white">
+                                <i class="fas fa-exclamation-triangle mr-1"></i> High Priority
+                            </span>
+                        {% endif %}
+
+                        {% if notice.category %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white text-gray-900 bg-opacity-20">
+                                <i class="fas {{ notice.category.icon }} mr-1"></i> {{ notice.category.name }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Title -->
+                    <h1 class="text-3xl font-bold mb-4">{{ notice.title }}</h1>
+
+                    <!-- Meta Info -->
+                    <div class="flex flex-wrap items-center gap-4 text-sm opacity-90">
+                        <span>
+                            <i class="far fa-calendar mr-1"></i>
+                            Posted on {{ notice.created_at|date:"F d, Y" }}
+                        </span>
+                        <span>
+                            <i class="far fa-clock mr-1"></i>
+                            {{ notice.created_at|date:"g:i A" }}
+                        </span>
+                        <span>
+                            <i class="far fa-eye mr-1"></i>
+                            {{ notice.views }} views
+                        </span>
+                        {% if notice.created_by %}
+                            <span>
+                                <i class="far fa-user mr-1"></i>
+                                By {{ notice.created_by.get_full_name|default:notice.created_by.username }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6">
+                    <!-- Description -->
+                    <div class="prose max-w-none mb-6">
+                        <div class="text-gray-700 leading-relaxed whitespace-pre-line">
+                            {{ notice.description }}
+                        </div>
+                    </div>
+
+                    <!-- Attachment -->
+                    {% if notice.attachment %}
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-3">
+                                <i class="fas fa-paperclip text-indigo-600"></i> Attachment
+                            </h3>
+                            <a href="{{ notice.attachment.url }}" 
+                               target="_blank"
+                               class="inline-flex items-center px-4 py-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-download text-indigo-600 mr-3"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Download Attachment</p>
+                                    <p class="text-xs text-gray-500">{{ notice.attachment.name|slice:"9:" }}</p>
+                                </div>
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    <!-- Expiry Warning -->
+                    {% if notice.expires_at %}
+                        <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-yellow-700">
+                                        {% if notice.is_expired %}
+                                            This notice expired on {{ notice.expires_at|date:"F d, Y" }}
+                                        {% else %}
+                                            This notice will expire on {{ notice.expires_at|date:"F d, Y" }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="bg-gray-50 px-6 py-4 flex justify-between items-center">
+                    <a href="{% url 'notices:list' %}" class="text-indigo-600 hover:text-indigo-800 font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Notices
+                    </a>
+                    
+                    <div class="flex gap-2">
+                        <button onclick="window.print()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-print mr-2"></i> Print
+                        </button>
+                        <button onclick="shareNotice()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                            <i class="fas fa-share-alt mr-2"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1">
+            <!-- Related Notices -->
+            {% if related_notices %}
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                        <i class="fas fa-list text-indigo-600"></i> Related Notices
+                    </h3>
+                    <div class="space-y-4">
+                        {% for related in related_notices %}
+                            <a href="{% url 'notices:detail' related.slug %}" class="block group">
+                                <div class="flex items-start">
+                                    <div class="flex-1">
+                                        <h4 class="text-sm font-medium text-gray-900 group-hover:text-indigo-600 mb-1">
+                                            {{ related.title|truncatewords:10 }}
+                                        </h4>
+                                        <p class="text-xs text-gray-500">
+                                            <i class="far fa-calendar mr-1"></i>
+                                            {{ related.created_at|date:"M d, Y" }}
+                                        </p>
+                                    </div>
+                                    {% if related.priority == 'urgent' or related.priority == 'high' %}
+                                        <span class="ml-2 flex-shrink-0 inline-block w-2 h-2 bg-red-500 rounded-full"></span>
+                                    {% endif %}
+                                </div>
+                            </a>
+                            {% if not forloop.last %}
+                                <hr class="border-gray-200">
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Quick Links -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-link text-indigo-600"></i> Quick Links
+                </h3>
+                <div class="space-y-2">
+                    <a href="{% url 'notices:list' %}" class="block text-gray-700 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-bell mr-2"></i> All Notices
+                    </a>
+                    <a href="" class="block text-gray-700 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-home mr-2"></i> Home
+                    </a>
+                    <a href="/events/" class="block text-gray-700 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-calendar-alt mr-2"></i> Events
+                    </a>
+                    <a href="/results/" class="block text-gray-700 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-chart-line mr-2"></i> Results
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareNotice() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ notice.title }}',
+            text: '{{ notice.description|truncatewords:20 }}',
+            url: window.location.href
+        }).catch(err => console.log('Error sharing:', err));
+    } else {
+        // Fallback: copy to clipboard
+        navigator.clipboard.writeText(window.location.href);
+        alert('Link copied to clipboard!');
+    }
+}
+</script>
+{% endblock %}

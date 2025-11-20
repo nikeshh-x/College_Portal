@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Results{% endblock %}
+
+{% block content %}
+<div class="py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            <i class="fas fa-chart-line text-green-600"></i> Examination Results
+        </h1>
+        <p class="text-gray-600">View published examination results by class and exam type</p>
+    </div>
+
+    <!-- Quick Actions -->
+    {% if user.is_authenticated %}
+        <div class="bg-linear-to-r from-green-500 to-teal-600 rounded-lg shadow-lg p-6 mb-8 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-semibold mb-2">View Your Results</h3>
+                    <p class="text-green-100">Check your personal examination results and performance</p>
+                </div>
+                <a href="{% url 'results:my_results' %}" class="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors">
+                    <i class="fas fa-user-graduate mr-2"></i> My Results
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Class Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Class</label>
+                <select name="class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    <option value="">All Classes</option>
+                    {% for class in classes %}
+                        <option value="{{ class.id }}" {% if selected_class == class.id|stringformat:"s" %}selected{% endif %}>
+                            {{ class.name }} {% if class.section %}- {{ class.section }}{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Exam Type Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Type</label>
+                <select name="exam_type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    <option value="">All Types</option>
+                    <option value="midterm" {% if selected_exam_type == 'midterm' %}selected{% endif %}>Mid Term</option>
+                    <option value="final" {% if selected_exam_type == 'final' %}selected{% endif %}>Final</option>
+                    <option value="unit" {% if selected_exam_type == 'unit' %}selected{% endif %}>Unit Test</option>
+                    <option value="practical" {% if selected_exam_type == 'practical' %}selected{% endif %}>Practical</option>
+                    <option value="internal" {% if selected_exam_type == 'internal' %}selected{% endif %}>Internal</option>
+                </select>
+            </div>
+
+            <!-- Academic Year Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
+                <select name="year" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    <option value="">All Years</option>
+                    {% for year in years %}
+                        <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-filter mr-2"></i> Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if exams %}
+            {% for exam in exams %}
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
+                    <!-- Header -->
+                    <div class="bg-linear-to-r from-green-500 to-teal-600 text-gray-900 p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white bg-opacity-20">
+                                <i class="fas fa-graduation-cap mr-1"></i>
+                                {{ exam.class_name }}
+                            </span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white bg-opacity-20">
+                                {{ exam.get_exam_type_display }}
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">{{ exam.name }}</h3>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="p-6">
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-calendar text-green-600 w-5"></i>
+                                <span class="ml-2">{{ exam.start_date|date:"M d, Y" }} - {{ exam.end_date|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-book text-green-600 w-5"></i>
+                                <span class="ml-2">Academic Year: {{ exam.academic_year }}</span>
+                            </div>
+                            {% if exam.published_at %}
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-check-circle text-green-600 w-5"></i>
+                                    <span class="ml-2">Published on {{ exam.published_at|date:"M d, Y" }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <a href="{% url 'results:exam_results' exam.id %}" 
+                           class="block w-full bg-green-600 text-white text-center px-4 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium">
+                            View Results
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- No Results Found -->
+            <div class="col-span-full bg-white rounded-lg shadow-md p-12 text-center">
+                <i class="fas fa-clipboard-list text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Results Published</h3>
+                <p class="text-gray-600">There are no examination results matching your criteria.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

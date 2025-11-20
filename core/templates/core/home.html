@@ -1,0 +1,105 @@
+{% extends 'base.html' %} {% block title %} Home {% endblock title %} 
+{% block content %}
+<div class="py-12">
+  <div class="text-center">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4">
+      Welcome to College Portal
+    </h1>
+    <p class="text-xl text-gray-600 mb-8">
+      Notices, Results, Events and many more
+    </p>
+    <!--Milton's Digital Notice Board-->
+  </div>
+  <div class="mt-12 grid gap-8 md:grid-cols-3">
+    <!-- Notice Card -->
+    <div
+      class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+    >
+      <div
+        class="flex items-center justify-center w-12 h-12 bg-indigo-100 rounded-lg mb-4"
+      >
+        <i class="fas fa-bell text-2xl text-indigo-600"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Notices</h3>
+      <p class="text-gray-600 mb-4">
+        Stay updated with latest announcements and important notices
+      </p>
+      <a
+        href="{% url 'notices:list' %}"
+        class="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-medium"
+      >
+        View Notices
+        <i class="fas fa-arrow-right ml-2"></i>
+      </a>
+    </div>
+
+    <!-- Result Card -->
+    <div
+      class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+    >
+      <div
+        class="flex items-center justify-center w-12 h-12 bg-indigo-100 rounded-lg mb-4"
+      >
+        <i class="fas fa-chart-line text-2xl text-indigo-600"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Results</h3>
+      <p class="text-gray-600 mb-4">
+        Check your examination results and academic performance
+      </p>
+      <a
+        href="{% url 'results:list' %}"
+        class="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-medium"
+      >
+        View Results
+        <i class="fas fa-arrow-right ml-2"></i>
+      </a>
+    </div>
+
+    <!--Event Card -->
+    <div
+      class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+    >
+      <div
+        class="flex items-center justify-center w-12 h-12 bg-indigo-100 rounded-lg mb-4"
+      >
+        <i class="fas fa-calendar-alt text-2xl text-purple-600"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Events</h3>
+      <p class="text-gray-600 mb-4">
+        Explore upcomming events and activities in the school
+      </p>
+      <a
+        href="{% url 'events:list' %}"
+        class="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-medium"
+      >
+        View Events
+        <i class="fas fa-arrow-right ml-2"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Additional Stats Section -->
+   <div class="mt-16 grid gap-6 md:grrid-cols-4">
+    <div class="bg-white p-6 rounded-lg shadow text-center">
+      <i class="fas fa-users text-3xl text-blue-600 mb-3"></i>
+      <p class="text-3xl font-bold text-gray-900">500+</p>
+      <p class="text-gray-600">Students</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow text-center">
+      <i class="fas fa-users text-3xl text-green-600 mb-3"></i>
+      <p class="text-3xl font-bold text-gray-900">30+</p>
+      <p class="text-gray-600">Teachers</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow text-center">
+      <i class="fas fa-users text-3xl text-purple-600 mb-3"></i>
+      <p class="text-3xl font-bold text-gray-900">4+</p>
+      <p class="text-gray-600">Courses</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow text-center">
+      <i class="fas fa-users text-3xl text-yellow-600 mb-3"></i>
+      <p class="text-3xl font-bold text-gray-900">50+</p>
+      <p class="text-gray-600">Awards</p>
+    </div>
+   </div>
+</div>
+{% endblock content %}

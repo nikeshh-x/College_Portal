@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - Events{% endblock %}
+
+{% block content %}
+<div class="py-8">
+    <!-- Breadcrumb -->
+    <nav class="mb-6 text-sm">
+        <ol class="flex items-center space-x-2 text-gray-600">
+            <li><a href="{% url 'core:home' %}" class="hover:text-purple-600"><i class="fas fa-home"></i> Home</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li><a href="{% url 'events:list' %}" class="hover:text-purple-600">Events</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li class="text-gray-900 font-medium">{{ event.title|truncatewords:5 }}</li>
+        </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <!-- Event Image -->
+                {% if event.image %}
+                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-96 object-cover">
+                {% else %}
+                    <div class="w-full h-96 bg-gradient-to-br from-purple-400 to-indigo-600 flex items-center justify-center">
+                        <i class="fas fa-calendar-alt text-white text-8xl opacity-50"></i>
+                    </div>
+                {% endif %}
+                
+                <!-- Event Header -->
+                <div class="p-6 border-b">
+                    <!-- Badges -->
+                    <div class="flex flex-wrap items-center gap-2 mb-4">
+                        {% if event.is_featured %}
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                                <i class="fas fa-star mr-1"></i> Featured
+                            </span>
+                        {% endif %}
+                        
+                        {% if event.status == 'upcoming' %}
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                                <i class="fas fa-clock mr-1"></i> Upcoming
+                            </span>
+                        {% elif event.status == 'ongoing' %}
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                                <i class="fas fa-circle mr-1"></i> Ongoing
+                            </span>
+                        {% elif event.status == 'completed' %}
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                                <i class="fas fa-check mr-1"></i> Completed
+                            </span>
+                        {% else %}
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                                <i class="fas fa-times mr-1"></i> Cancelled
+                            </span>
+                        {% endif %}
+
+                        {% if event.category %}
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-{{ event.category.color }}-100 text-{{ event.category.color }}-800">
+                                <i class="{{ event.category.icon }} mr-1"></i> {{ event.category.name }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Title -->
+                    <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ event.title }}</h1>
+                    
+                    <!-- Meta Info -->
+                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                        <span>
+                            <i class="fas fa-user text-purple-600 mr-1"></i>
+                            Organized by {{ event.organizer }}
+                        </span>
+                        <span>
+                            <i class="fas fa-users text-purple-600 mr-1"></i>
+                            {{ registration_count }} 
+                            {% if event.max_participants %}
+                                / {{ event.max_participants }}
+                            {% endif %}
+                            registered
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Event Details -->
+                <div class="p-6 space-y-6">
+                    <!-- Description -->
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 mb-3">
+                            <i class="fas fa-info-circle text-purple-600"></i> About This Event
+                        </h2>
+                        <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ event.description }}</p>
+                    </div>
+                    
+                    <!-- Event Information -->
+                    <div class="bg-purple-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Event Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar text-purple-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">Start Date & Time</p>
+                                    <p class="text-gray-900 font-semibold">{{ event.start_date|date:"F d, Y - g:i A" }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar-check text-purple-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">End Date & Time</p>
+                                    <p class="text-gray-900 font-semibold">{{ event.end_date|date:"F d, Y - g:i A" }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-map-marker-alt text-purple-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">Venue</p>
+                                    <p class="text-gray-900 font-semibold">{{ event.venue }}</p>
+                                </div>
+                            </div>
+                            
+                            {% if event.max_participants %}
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-users text-purple-600"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-sm font-medium text-gray-500">Maximum Participants</p>
+                                        <p class="text-gray-900 font-semibold">{{ event.max_participants }} people</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Information -->
+                    {% if event.contact_email or event.contact_phone %}
+                        <div class="border-t pt-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-address-book text-purple-600"></i> Contact Information
+                            </h3>
+                            <div class="space-y-2">
+                                {% if event.contact_email %}
+                                    <div class="flex items-center text-gray-700">
+                                        <i class="fas fa-envelope text-purple-600 w-5"></i>
+                                        <a href="mailto:{{ event.contact_email }}" class="ml-3 hover:text-purple-600">{{ event.contact_email }}</a>
+                                    </div>
+                                {% endif %}
+                                {% if event.contact_phone %}
+                                    <div class="flex items-center text-gray-700">
+                                        <i class="fas fa-phone text-purple-600 w-5"></i>
+                                        <a href="tel:{{ event.contact_phone }}" class="ml-3 hover:text-purple-600">{{ event.contact_phone }}</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Gallery -->
+                     {% if gallery %}
+                        <div class="border-t pt-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-images text-purple-600"></i> Event Gallery
+                            </h3>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {% for image in gallery %}
+                                    <div class="relative group">
+                                        <img src="{{ image.image.url }}" alt="{{ image.caption }}" class="w-full h-40 object-cover rounded-lg">
+                                        {% if image.caption %}
+                                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-2 text-sm rounded-b-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                                                {{ image.caption }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="lg:col-span-1">
+            <!-- Registration Card -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6 sticky top-4">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Event Registration</h3>
+                
+                {% if user.is_authenticated %}
+                    {% if event.status == 'upcoming' %}
+                        {% if is_registered %}
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                                <div class="flex items-center text-green-800">
+                                    <i class="fas fa-check-circle text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-semibold">You're Registered!</p>
+                                        <p class="text-sm">Registered on {{ user_registration.registered_at|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <form method="post" action="{% url 'events:unregister' event.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full bg-red-600 text-white px-4 py-3 rounded-lg hover:bg-red-700 transition-colors font-medium">
+                                    <i class="fas fa-times-circle mr-2"></i> Cancel Registration
+                                </button>
+                            </form>
+                        {% elif is_full %}
+                            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                                <div class="flex items-center text-red-800">
+                                    <i class="fas fa-exclamation-circle text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-semibold">Event Full</p>
+                                        <p class="text-sm">Maximum capacity reached</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button disabled class="w-full bg-gray-300 text-gray-600 px-4 py-3 rounded-lg font-medium cursor-not-allowed">
+                                <i class="fas fa-ban mr-2"></i> Registration Closed
+                            </button>
+                        {% else %}
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm text-gray-600">Available Spots</span>
+                                    {% if event.max_participants %}
+                                        <span class="text-sm font-semibold text-gray-900">
+                                            {{ event.max_participants|add:"-"|add:registration_count }} left
+                                        </span>
+                                    {% else %}
+                                        <span class="text-sm font-semibold text-gray-900">Unlimited</span>
+                                    {% endif %}
+                                </div>
+                                {% if event.max_participants %}
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-purple-600 h-2 rounded-full" style="width: {{ registration_count|floatformat:0 }}{{ event.max_participants|floatformat:0 }}%"></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <form method="post" action="{% url 'events:register' event.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full bg-purple-600 text-white px-4 py-3 rounded-lg hover:bg-purple-700 transition-colors font-medium">
+                                    <i class="fas fa-user-plus mr-2"></i> Register Now
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% elif event.status == 'ongoing' %}
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex items-center text-green-800">
+                                <i class="fas fa-circle text-xl mr-3 animate-pulse"></i>
+                                <div>
+                                    <p class="font-semibold">Event In Progress</p>
+                                    <p class="text-sm">This event is currently ongoing</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% elif event.status == 'completed' %}
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center text-gray-800">
+                                <i class="fas fa-check-circle text-xl mr-3"></i>
+                                <div>
+                                    <p class="font-semibold">Event Completed</p>
+                                    <p class="text-sm">This event has ended</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div class="flex items-center text-red-800">
+                                <i class="fas fa-times-circle text-xl mr-3"></i>
+                                <div>
+                                    <p class="font-semibold">Event Cancelled</p>
+                                    <p class="text-sm">This event has been cancelled</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <p class="text-blue-800 text-sm">Please login to register for this event</p>
+                    </div>
+                    <a href="/login/?next={{ request.path }}" class="block w-full bg-purple-600 text-white text-center px-4 py-3 rounded-lg hover:bg-purple-700 transition-colors font-medium">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Login to Register
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Similar Events -->
+            {% if similar_events %}
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                        <i class="fas fa-calendar-alt text-purple-600"></i> Similar Events
+                    </h3>
+                    <div class="space-y-4">
+                        {% for similar in similar_events %}
+                            <a href="{% url 'events:detail' similar.slug %}" class="block group">
+                                <div class="flex items-start">
+                                    {% if similar.image %}
+                                        <img src="{{ similar.image.url }}" alt="{{ similar.title }}" class="w-20 h-20 object-cover rounded-lg">
+                                    {% else %}
+                                        <div class="w-20 h-20 bg-purple-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-calendar text-purple-600 text-2xl"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="ml-4 flex-1">
+                                        <h4 class="text-sm font-medium text-gray-900 group-hover:text-purple-600 mb-1">
+                                            {{ similar.title|truncatewords:8 }}
+                                        </h4>
+                                        <p class="text-xs text-gray-500">
+                                            <i class="far fa-calendar mr-1"></i>
+                                            {{ similar.start_date|date:"M d, Y" }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </a>
+                            {% if not forloop.last %}
+                                <hr class="border-gray-200">
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

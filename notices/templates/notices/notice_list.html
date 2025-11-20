@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Notices - School Portal{% endblock %}
+
+{% block content %}
+<div class="py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            <i class="fas fa-bell text-indigo-600"></i> Notices & Announcements
+        </h1>
+        <p class="text-gray-600">Stay updated with the latest school announcements and important notices</p>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <form method="get" class="space-y-4">
+            <!-- Search Bar -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Search Notices</label>
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        name="q" 
+                        value="{{ search_query|default:'' }}"
+                        placeholder="Search by title or description..." 
+                        class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    >
+                    <button type="submit" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Category Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select name="category" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Priority Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                    <select name="priority" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="">All Priorities</option>
+                        <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>High</option>
+                        <option value="urgent" {% if selected_priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        <i class="fas fa-filter mr-2"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Notices List -->
+    <div class="space-y-4">
+        {% if page_obj %}
+            {% for notice in page_obj %}
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
+                    <div class="p-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <!-- Priority Badge & Pinned -->
+                                <div class="flex items-center gap-2 mb-3">
+                                    {% if notice.is_pinned %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            <i class="fas fa-thumbtack mr-1"></i> Pinned
+                                        </span>
+                                    {% endif %}
+                                    
+                                    {% if notice.priority == 'urgent' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                            <i class="fas fa-exclamation-circle mr-1"></i> Urgent
+                                        </span>
+                                    {% elif notice.priority == 'high' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                            <i class="fas fa-exclamation-triangle mr-1"></i> High
+                                        </span>
+                                    {% elif notice.priority == 'medium' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            <i class="fas fa-info-circle mr-1"></i> Medium
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                            <i class="fas fa-circle mr-1"></i> Low
+                                        </span>
+                                    {% endif %}
+
+                                    {% if notice.category %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-{{ notice.category.color }}-100 text-{{ notice.category.color }}-800">
+                                            <i class="fas {{ notice.category.icon }} mr-1"></i> {{ notice.category.name }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Title -->
+                                <h3 class="text-xl font-semibold text-gray-900 mb-2 hover:text-indigo-600">
+                                    <a href="{% url 'notices:detail' notice.slug %}">{{ notice.title }}</a>
+                                </h3>
+
+                                <!-- Description Preview -->
+                                <p class="text-gray-600 mb-4">
+                                    {{ notice.description|truncatewords:30 }}
+                                </p>
+
+                                <!-- Meta Information -->
+                                <div class="flex items-center text-sm text-gray-500 space-x-4">
+                                    <span>
+                                        <i class="far fa-calendar mr-1"></i>
+                                        {{ notice.created_at|date:"M d, Y" }}
+                                    </span>
+                                    <span>
+                                        <i class="far fa-eye mr-1"></i>
+                                        {{ notice.views }} views
+                                    </span>
+                                    {% if notice.attachment %}
+                                        <span>
+                                            <i class="fas fa-paperclip mr-1"></i>
+                                            Attachment
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Read More Button -->
+                            <div class="ml-4">
+                                <a href="{% url 'notices:detail' notice.slug %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200">
+                                    Read More
+                                    <i class="fas fa-arrow-right ml-2"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <div class="flex justify-center mt-8">
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+                               class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <span class="relative inline-flex items-center px-4 py-2 border border-indigo-500 bg-indigo-50 text-sm font-medium text-indigo-600">
+                                    {{ num }}
+                                </span>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <a href="?page={{ num }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+                                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    {{ num }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+                               class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- No Notices Found -->
+            <div class="bg-white rounded-lg shadow-md p-12 text-center">
+                <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Notices Found</h3>
+                <p class="text-gray-600">There are no notices matching your criteria.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - School Portal{% endblock %}
+
+{% block content %}
+<div class="py-8">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg shadow-lg p-6 mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <!-- Profile Picture -->
+                <div class="flex-shrink-0">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.get_full_name }}" class="w-24 h-24 rounded-full border-4 border-white object-cover">
+                    {% else %}
+                        <div class="w-24 h-24 rounded-full border-4 border-white bg-white bg-opacity-20 flex items-center justify-center">
+                            <i class="fas fa-user text-4xl"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- User Info -->
+                <div>
+                    <h1 class="text-3xl font-bold">{{ user.get_full_name }}</h1>
+                    <p class="text-indigo-100">@{{ user.username }}</p>
+                    <p class="text-sm opacity-90 mt-1">
+                        <i class="fas fa-user-tag mr-1"></i> {{ user.profile.get_user_type_display }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Edit Button -->
+            <a href="{% url 'accounts:edit_profile' %}" class="bg-white text-indigo-600 px-6 py-2 rounded-lg font-semibold hover:bg-indigo-50 transition-colors">
+                <i class="fas fa-edit mr-2"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Personal Information -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">
+                    <i class="fas fa-user text-indigo-600"></i> Personal Information
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Full Name</p>
+                        <p class="text-gray-900 font-medium">{{ user.get_full_name|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Username</p>
+                        <p class="text-gray-900 font-medium">{{ user.username }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Email Address</p>
+                        <p class="text-gray-900 font-medium">{{ user.email|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Phone Number</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.phone|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Date of Birth</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.date_of_birth|date:"M d, Y"|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">User Type</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.get_user_type_display }}</p>
+                    </div>
+                </div>
+                
+                {% if user.profile.bio %}
+                    <div class="mt-6 pt-6 border-t">
+                        <p class="text-sm text-gray-600 mb-2">Bio</p>
+                        <p class="text-gray-900">{{ user.profile.bio }}</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Address Information -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">
+                    <i class="fas fa-map-marker-alt text-indigo-600"></i> Address Information
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <p class="text-sm text-gray-600 mb-1">Street Address</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.address|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">City</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.city|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">State/Province</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.state|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Country</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.country|default:"Not provided" }}</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Postal Code</p>
+                        <p class="text-gray-900 font-medium">{{ user.profile.postal_code|default:"Not provided" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Links -->
+            {% if user.profile.facebook or user.profile.twitter or user.profile.linkedin %}
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">
+                        <i class="fas fa-share-alt text-indigo-600"></i> Social Links
+                    </h2>
+                    
+                    <div class="space-y-3">
+                        {% if user.profile.facebook %}
+                            <a href="{{ user.profile.facebook }}" target="_blank" class="flex items-center text-gray-700 hover:text-blue-600 transition-colors">
+                                <i class="fab fa-facebook text-2xl w-10"></i>
+                                <span class="ml-3">{{ user.profile.facebook }}</span>
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.profile.twitter %}
+                            <a href="{{ user.profile.twitter }}" target="_blank" class="flex items-center text-gray-700 hover:text-blue-400 transition-colors">
+                                <i class="fab fa-twitter text-2xl w-10"></i>
+                                <span class="ml-3">{{ user.profile.twitter }}</span>
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.profile.linkedin %}
+                            <a href="{{ user.profile.linkedin }}" target="_blank" class="flex items-center text-gray-700 hover:text-blue-700 transition-colors">
+                                <i class="fab fa-linkedin text-2xl w-10"></i>
+                                <span class="ml-3">{{ user.profile.linkedin }}</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="space-y-2">
+                    <a href="{% url 'accounts:edit_profile' %}" class="block w-full text-left px-4 py-3 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors">
+                        <i class="fas fa-edit mr-2"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'accounts:password_change' %}" class="block w-full text-left px-4 py-3 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-key mr-2"></i> Change Password
+                    </a>
+                    <a href="{% url 'results:my_results' %}" class="block w-full text-left px-4 py-3 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-chart-line mr-2"></i> My Results
+                    </a>
+                    <a href="{% url 'events:my_events' %}" class="block w-full text-left px-4 py-3 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-calendar-alt mr-2"></i> My Events
+                    </a>
+                </div>
+            </div>
+
+            <!-- Account Stats -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Account Statistics</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600"><i class="fas fa-calendar-check mr-2 text-indigo-600"></i> Member Since</span>
+                        <span class="font-semibold text-gray-900">{{ user.date_joined|date:"M Y" }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600"><i class="fas fa-sign-in-alt mr-2 text-green-600"></i> Last Login</span>
+                        <span class="font-semibold text-gray-900">{{ user.last_login|date:"M d, Y"|default:"Never" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Info -->
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg p-6 border border-indigo-100">
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Account Status</h3>
+                <div class="space-y-2">
+                    <div class="flex items-center">
+                        {% if user.is_active %}
+                            <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                            <span class="text-gray-700">Account Active</span>
+                        {% else %}
+                            <i class="fas fa-times-circle text-red-600 mr-2"></i>
+                            <span class="text-gray-700">Account Inactive</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center">
+                        {% if user.email %}
+                            <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                            <span class="text-gray-700">Email Verified</span>
+                        {% else %}
+                            <i class="fas fa-envelope text-gray-400 mr-2"></i>
+                            <span class="text-gray-700">No Email</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

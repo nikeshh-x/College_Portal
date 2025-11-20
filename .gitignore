@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.env
+.venv/
+venv/
+ENV/
+env.bak/
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.egg
+*.egg-info/
+.eggs/
+
+# Distribution / packaging
+build/
+dist/
+
+# Unit test / coverage reports
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.pytest_cache/
+coverage.xml
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+
+# Media (user uploaded files)
+/media/
+media/
+
+# Static files (collected)
+staticfiles/
+
+# Node
+node_modules/
+npm-debug.log*
+package-lock.json
+yarn-error.log
+
+# Editors and OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+.DS_Store
+Thumbs.db
+
+# Others
+*.sqlite3
+*.bak
+*.swp
+*~
